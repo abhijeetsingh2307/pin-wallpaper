@@ -1,0 +1,25 @@
+name: New wallpaper
+on:
+  schedule:
+    - cron: "30 0 * * *"   # every day 6:00 AM India time
+  workflow_dispatch: {}     # "Run workflow" button for a new image anytime
+permissions:
+  contents: write
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node pick.mjs
+      - name: Publish image to the "wallpaper" branch (keeps only the latest)
+        run: |
+          cd out
+          git init -q -b wallpaper
+          git config user.name "wallpaper-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Wallpaper $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" wallpaper
